@@ -401,10 +401,8 @@ function render() {
         ${btn(firstPending ? '继续复核 →' : '查看班级诊断', firstPending ? `go(2, ${firstPending.id})` : 'go(3)', 'cta')}
         ${btn('导出班级 CSV', `window.location='/api/assignments/${ASSIGNMENT_ID}/export.csv'`)}
       </div>
-      <h3>现场上传新答卷（Step 3 接入）</h3>
-      <div id="live-upload-slot" class="upload-box">
-        <small>支持上传手写数学卷图片（PNG/JPG）或文本（TXT），实时调用百度 OCR + DeepSeek 分步批改并写入本班列表。</small>
-      </div>`;
+      <h3>现场上传新答卷（实时 AI 批改）</h3>
+      <div id="live-upload-slot" class="upload-box"></div>`;
   }
 
   if (page === 1) {
@@ -555,7 +553,74 @@ function render() {
   $('view').innerHTML = `<div class="cols"><article>${left}</article><article>${right}</article></div>`;
   if (page === 2 && sub) setupCanvas(draftInk, '#d04431');
   if (page === 4) setupCanvas(boardStrokes, null);
-  if (window.mountLiveUpload) window.mountLiveUpload();
+  mountLiveUpload();
+}
+
+function mountLiveUpload() {
+  const slot = $('live-upload-slot');
+  if (!slot || !bundle) return;
+  const nextNum = String(bundle.submissions.length + 1).padStart(2, '0');
+  slot.innerHTML = `
+    <small>上传 1 份手写数学卷图片（PNG/JPG）或文本（TXT），立即执行 OCR 识别与采分点分步给分，并自动跳转到「原卷复核」。</small>
+    <div class="row">
+      <input id="up-file" type="file" accept=".png,.jpg,.jpeg,.webp,.txt" style="flex:1;min-width:180px">
+    </div>
+    <div class="row">
+      <input id="up-code" type="text" value="${nextNum}" placeholder="编号" style="width:76px" title="学生编号">
+      <input id="up-name" type="text" value="${nextNum} 号（现场真卷）" placeholder="姓名/标签" style="flex:1;min-width:120px">
+      <input id="up-base" type="number" min="0" max="80" value="72" style="width:82px" title="前 10 题得分">
+    </div>
+    <div class="row">
+      <select id="up-mode" style="flex:1">
+        <option value="auto">${health.live_available ? '自动模式（当前将走联网：百度OCR + ' + health.llm_provider + '）' : '自动模式（当前将走离线快演）'}</option>
+        <option value="live" ${health.live_available ? '' : 'disabled'}>强制联网真批（百度OCR + DeepSeek）</option>
+        <option value="offline">离线快演模式（本地规则，不消耗额度）</option>
+      </select>
+      <button id="up-btn" class="cta" onclick="submitUpload()">上传并批改</button>
+    </div>
+    <p id="up-msg" class="muted" style="margin:8px 0 0"></p>
+  `;
+}
+
+async function submitUpload() {
+  const fileEl = $('up-file');
+  const msgEl = $('up-msg');
+  const btnEl = $('up-btn');
+  if (!fileEl || !fileEl.files || !fileEl.files.length) {
+    msgEl.textContent = '请先选择一张手写卷图片（PNG/JPG）或 TXT 文件。';
+    return;
+  }
+  if (grading) return;
+  grading = true;
+  btnEl.disabled = true;
+  btnEl.textContent = '正在识别与批改…';
+  msgEl.textContent = '正在上传并调用 OCR / 模型分步判分，请稍候…';
+  try {
+    const fd = new FormData();
+    fd.append('file', fileEl.files[0]);
+    fd.append('student_code', $('up-code').value || '07');
+    fd.append('student_name', $('up-name').value || '');
+    fd.append('base_score', $('up-base').value || '72');
+    fd.append('mode', $('up-mode').value || 'auto');
+
+    const resp = await api(`/api/assignments/${ASSIGNMENT_ID}/grade`, {
+      method: 'POST',
+      body: fd,
+    });
+    bundle = resp.bundle;
+    selectedId = resp.submission.id;
+    syncDraftFromCurrent();
+    await loadLogs();
+    const meta = resp.submission.grading_meta || {};
+    msg = `批改完成（${resp.submission.grading_mode === 'live' ? '联网实测' : '离线模式'} · ${meta.llm_model || ''} · 耗时 ${meta.duration_ms || 0}ms），请复核确认。`;
+    page = 2;
+    render();
+  } catch (e) {
+    msgEl.textContent = '批改失败：' + e.message;
+  } finally {
+    grading = false;
+    if (btnEl) { btnEl.disabled = false; btnEl.textContent = '上传并批改'; }
+  }
 }
 
 boot();

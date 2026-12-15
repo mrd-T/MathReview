@@ -3,15 +3,16 @@
 from __future__ import annotations
 
 import os
+import uuid
 from pathlib import Path
 from typing import Any
 
-from fastapi import FastAPI, HTTPException
+from fastapi import FastAPI, File, Form, HTTPException, UploadFile
 from fastapi.responses import FileResponse, HTMLResponse
 from pydantic import BaseModel, Field
 
 from utils.config import is_llm_mock, is_ocr_mock
-from workbench import db
+from workbench import db, grading
 
 STATIC_DIR = Path(__file__).resolve().parent / "static"
 
@@ -120,6 +121,66 @@ def post_reset_demo(assignment_id: str) -> dict[str, Any]:
     if assignment_id != "hw-06":
         raise HTTPException(status_code=404, detail="Only demo assignment hw-06 can be reset")
     return db.reset_demo_data()
+
+
+@app.post("/api/assignments/{assignment_id}/grade")
+async def post_grade_submission(
+    assignment_id: str,
+    file: UploadFile = File(...),
+    student_code: str = Form("07"),
+    student_name: str = Form(""),
+    base_score: int = Form(72),
+    mode: str = Form("auto"),
+) -> dict[str, Any]:
+    db.init_db()
+    try:
+        bundle = db.get_assignment_bundle(assignment_id)
+    except KeyError as exc:
+        raise HTTPException(status_code=404, detail=str(exc)) from exc
+
+    orig_name = file.filename or "upload.txt"
+    ext = Path(orig_name).suffix.lower() or ".txt"
+    if ext not in {".png", ".jpg", ".jpeg", ".webp", ".txt"}:
+        raise HTTPException(status_code=400, detail=f"暂不支持的文件类型：{ext}（请上传 PNG/JPG/WEBP 图片或 TXT 文本）")
+
+    db.UPLOAD_DIR.mkdir(parents=True, exist_ok=True)
+    saved_name = f"{assignment_id}_{uuid.uuid4().hex[:10]}{ext}"
+    saved_path = db.UPLOAD_DIR / saved_name
+    content = await file.read()
+    if not content:
+        raise HTTPException(status_code=400, detail="上传文件为空")
+    saved_path.write_bytes(content)
+
+    try:
+        result = grading.grade_uploaded_submission(
+            bundle["assignment"],
+            saved_path,
+            orig_name,
+            mode=mode,
+        )
+    except Exception as exc:
+        raise HTTPException(status_code=502, detail=f"批改失败：{exc}") from exc
+
+    code = student_code.strip() or "07"
+    name = student_name.strip() or f"{code} 号（现场上传）"
+    clamped_base = max(0, min(int(bundle["assignment"]["base_full_score"]), int(base_score)))
+
+    sub = db.create_or_update_graded_submission(
+        assignment_id=assignment_id,
+        student_code=code,
+        student_name=name,
+        base_score=clamped_base,
+        step_scores=result["step_scores"],
+        step_lines=result["step_lines"],
+        step_statuses=result["step_statuses"],
+        comment=result["comment"],
+        image_path=str(saved_path) if ext in grading.IMAGE_EXTS else "",
+        ocr_text=result["ocr_text"],
+        grading_mode=result["grading_mode"],
+        grading_meta=result["grading_meta"],
+    )
+    updated_bundle = db.get_assignment_bundle(assignment_id)
+    return {"submission": sub, "bundle": updated_bundle}
 
 
 @app.get("/api/uploads/{filename}")

@@ -74,6 +74,41 @@ class WorkbenchAPITests(unittest.TestCase):
         self.assertEqual(gen.status_code, 200)
         self.assertEqual(gen.json()["generated_count"], 2)
 
+    def test_upload_and_grade_offline_txt_and_png(self) -> None:
+        txt_body = (
+            "解：作点 A 关于 x 轴的对称点 A'(0, -3)。\n"
+            "因为 P 在对称轴上，所以 PA = PA'，PA + PB >= A'B。\n"
+            "A'B = √(6^2 + 8^2) = 10。\n"
+            "当 P(9/4, 0) 为交点时取等。\n"
+        ).encode("utf-8")
+        res = self.client.post(
+            "/api/assignments/hw-06/grade",
+            files={"file": ("student07.txt", txt_body, "text/plain")},
+            data={"student_code": "07", "student_name": "07 号（满分测试）", "base_score": "76", "mode": "offline"},
+        )
+        self.assertEqual(res.status_code, 200)
+        sub = res.json()["submission"]
+        self.assertEqual(sub["step_scores"], [4, 6, 6, 4])
+        self.assertEqual(sub["total_score"], 96)
+        self.assertEqual(sub["grading_mode"], "offline")
+
+        # Also verify image upload serves via /api/uploads/
+        tiny_png = (
+            b"\x89PNG\r\n\x1a\n\x00\x00\x00\rIHDR\x00\x00\x00\x01\x00\x00\x00\x01"
+            b"\x08\x02\x00\x00\x00\x90wS\xde\x00\x00\x00\x0cIDATx\x9cc\xf8\xcf\xc0"
+            b"\x00\x00\x03\x01\x01\x00\x18\xdd\x8d\xb0\x00\x00\x00\x00IEND\xaeB`\x82"
+        )
+        res_img = self.client.post(
+            "/api/assignments/hw-06/grade",
+            files={"file": ("sample08.png", tiny_png, "image/png")},
+            data={"student_code": "08", "student_name": "08 号（图片测试）", "base_score": "70", "mode": "offline"},
+        )
+        self.assertEqual(res_img.status_code, 200)
+        sub_img = res_img.json()["submission"]
+        self.assertTrue(sub_img["image_url"].startswith("/api/uploads/"))
+        img_fetch = self.client.get(sub_img["image_url"])
+        self.assertEqual(img_fetch.status_code, 200)
+
 
 if __name__ == "__main__":
     unittest.main()
