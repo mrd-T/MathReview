@@ -8,11 +8,11 @@ from pathlib import Path
 from typing import Any
 
 from fastapi import FastAPI, File, Form, HTTPException, UploadFile
-from fastapi.responses import FileResponse, HTMLResponse
+from fastapi.responses import FileResponse, HTMLResponse, Response
 from pydantic import BaseModel, Field
 
 from utils.config import is_llm_mock, is_ocr_mock
-from workbench import db, grading
+from workbench import db, grading, reports
 
 STATIC_DIR = Path(__file__).resolve().parent / "static"
 
@@ -181,6 +181,44 @@ async def post_grade_submission(
     )
     updated_bundle = db.get_assignment_bundle(assignment_id)
     return {"submission": sub, "bundle": updated_bundle}
+
+
+@app.get("/api/assignments/{assignment_id}/export.csv")
+def export_class_csv(assignment_id: str) -> Response:
+    db.init_db()
+    try:
+        bundle = db.get_assignment_bundle(assignment_id)
+    except KeyError as exc:
+        raise HTTPException(status_code=404, detail=str(exc)) from exc
+    csv_text = reports.build_class_csv(bundle)
+    return Response(
+        content=csv_text.encode("utf-8"),
+        media_type="text/csv; charset=utf-8",
+        headers={"Content-Disposition": f'attachment; filename="MathReview_{assignment_id}_scores.csv"'},
+    )
+
+
+@app.get("/api/submissions/{submission_id}/report.html", response_class=HTMLResponse)
+def get_student_report_html(submission_id: int) -> HTMLResponse:
+    db.init_db()
+    try:
+        sub = db.get_submission(submission_id)
+        bundle = db.get_assignment_bundle(sub["assignment_id"])
+    except KeyError as exc:
+        raise HTTPException(status_code=404, detail=str(exc)) from exc
+
+    if not sub["report_ready"]:
+        reason = (
+            f"该生终分已更新至 v{sub['version']}，原报告（v{sub['report_version']}）已自动失效。请返回工作台重新点击「按确认分生成报告」。"
+            if sub["report_stale"]
+            else "该生答卷尚未确认或尚未生成报告，暂不对外展示。"
+        )
+        return HTMLResponse(
+            content=f"<!doctype html><html lang='zh-CN'><meta charset='utf-8'><body style='font-family:sans-serif;padding:40px'><h2>报告暂不可用</h2><p>{reason}</p></body></html>",
+            status_code=409,
+        )
+
+    return HTMLResponse(reports.build_student_report_html(bundle["assignment"], sub))
 
 
 @app.get("/api/uploads/{filename}")

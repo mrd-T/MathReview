@@ -74,6 +74,33 @@ class WorkbenchAPITests(unittest.TestCase):
         self.assertEqual(gen.status_code, 200)
         self.assertEqual(gen.json()["generated_count"], 2)
 
+        # Printable student report succeeds once generated
+        rep = self.client.get(f"/api/submissions/{sub01['id']}/report.html")
+        self.assertEqual(rep.status_code, 200)
+        self.assertIn("78", rep.text)
+
+        # Edit score again -> old report returns 409 stale
+        sub01_v2 = self.client.get(f"/api/submissions/{sub01['id']}").json()
+        self.client.patch(
+            f"/api/submissions/{sub01['id']}/review",
+            json={
+                "step_scores": [4, 6, 6, 0],
+                "comment": "再调整为 16 分",
+                "ink": [],
+                "expected_version": sub01_v2["version"],
+            },
+        )
+        stale_rep = self.client.get(f"/api/submissions/{sub01['id']}/report.html")
+        self.assertEqual(stale_rep.status_code, 409)
+        self.assertIn("失效", stale_rep.text)
+
+        # Class CSV export includes UTF-8 BOM and confirmed scores
+        csv_res = self.client.get("/api/assignments/hw-06/export.csv")
+        self.assertEqual(csv_res.status_code, 200)
+        self.assertTrue(csv_res.content.startswith(b"\xef\xbb\xbf"))
+        self.assertIn("01 号", csv_res.text)
+        self.assertIn("未交", csv_res.text)
+
     def test_upload_and_grade_offline_txt_and_png(self) -> None:
         txt_body = (
             "解：作点 A 关于 x 轴的对称点 A'(0, -3)。\n"
