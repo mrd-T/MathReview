@@ -1,0 +1,564 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>MathReview 2.0 · 教师工作台</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#f2f5f7;color:#1b3244;font:15px/1.6 "Microsoft YaHei",system-ui,sans-serif}
+header,nav,.row,footer{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+header{background:#102e3b;color:#fff;padding:16px 5%}
+header b{font:700 22px Georgia,serif}
+header strong{background:#9de7cc;color:#143d3b;padding:2px 10px;border-radius:8px;font:italic bold 24px Georgia,serif}
+small,.muted,footer{font-size:13px;color:#607789}
+header small{color:#bcdbde}
+main{max-width:1320px;margin:auto;padding:22px 4%}
+.push{margin-left:auto}
+nav{gap:6px;margin-bottom:20px;border-bottom:1px solid #d2dfe4}
+button,select,input,textarea{color:inherit;font:inherit;border:1px solid #d5e0e4;background:#fff;padding:8px 14px;border-radius:8px}
+button,select{cursor:pointer}
+button:hover{background:#e1f1f0}
+nav button{border:none;background:none;color:#536a7d;border-radius:0;padding:12px 18px}
+nav .on{color:#006a5e;border-bottom:3px solid;font-weight:bold}
+.cta{color:#fff;background:#067868;border-color:#067868}
+.cta:hover{background:#045a50}
+.ghost{background:transparent;color:#d6ecea;border-color:#3a6473;padding:5px 11px;font-size:13px}
+.ghost:hover{background:#1b4556;color:#fff}
+.cols{display:grid;grid-template-columns:1.3fr 1fr;gap:18px}
+article{background:#fff;border:1px solid #dfe7eb;border-radius:14px;padding:22px;min-width:0;box-shadow:0 3px 8px #15384908}
+h1{font-size:25px;margin:4px 0}
+h2{font-size:18px;margin:0}
+h3{font-size:15px;margin:16px 0 8px}
+p{margin:10px 0}
+.bar{height:7px;background:#e5edef;border-radius:6px;overflow:hidden}
+.bar i{display:block;height:100%;background:#078777;transition:width .25s}
+em,.tag{font-style:normal;display:inline-block;padding:3px 9px;background:#e1f5eb;color:#106d59;border-radius:6px;font-size:13px}
+em{color:#a05019;background:#fff0d8}
+.tag.live{background:#d7f3ec;color:#055f52}
+.tag.stale{background:#fde7e1;color:#a8331a}
+.tag.missing{background:#edf1f4;color:#5f7484}
+.paper{background:#fffef9;border:1px solid #e6e3d8;margin-top:14px;padding:20px;border-radius:6px;position:relative;overflow:hidden}
+.hand{font:italic 20px/1.6 Georgia,KaiTi,serif;letter-spacing:.5px;border:1.5px solid #4c86c6;background:#ecf4ff70;padding:6px 12px;margin:10px 0;border-radius:5px;transition:outline .15s}
+.hand.check{border-color:#d98a2b;background:#fff7e6}
+.hand.bad{border-color:#d4644a;background:#fff3ed}
+.hand.focus{outline:3px solid #efb85599}
+.hand .badge{font:normal 12px/1 "Microsoft YaHei",sans-serif;padding:2px 6px;border-radius:4px;margin-right:8px;vertical-align:middle;background:#d9ebff;color:#1b4f8a}
+.hand.check .badge{background:#ffe5b4;color:#8c520a}
+.hand.bad .badge{background:#ffd9cf;color:#992b15}
+.paper-img{width:100%;max-height:560px;object-fit:contain;display:block;border-radius:4px;border:1px solid #e2e6e8}
+.points{display:grid;grid-template-columns:auto 1fr auto;align-items:center;gap:10px;padding:12px 0;border-bottom:1px solid #e0e9eb}
+.points button{padding:4px 9px;color:#176f75}
+.points input{width:64px;padding:5px 8px;text-align:center}
+aside{padding:12px 16px;margin:14px 0;background:#f0f7f7;border-left:3px solid #248d82;border-radius:4px}
+aside.warn-box{background:#fff5ef;border-left-color:#d4644a}
+.num{font:bold 32px Georgia,serif;color:#066c61}
+table{border-collapse:collapse;width:100%;text-align:left}
+td,th{padding:11px 6px;border-bottom:1px solid #e3eaef}
+th{font-size:13px;color:#607789}
+footer{padding:18px 0}
+canvas{width:100%;height:auto;display:block;touch-action:none;background-image:radial-gradient(#cad9df 1px,transparent 1px);background-size:18px 18px;border:1px solid #d8e2e6;margin-top:14px}
+.paper canvas{position:absolute;inset:0;width:100%;height:100%;margin:0;background:none;border:none}
+svg{max-width:100%;display:block;margin:8px auto}
+textarea{width:100%;min-height:70px;resize:vertical}
+button:disabled{opacity:.55;cursor:default}
+.warn{color:#aa4727}
+.green{color:#067868}
+#tip{color:#8e491f;font-size:13px;min-height:20px}
+.logs{font-size:12px;color:#546c7d;background:#f7fafb;border:1px solid #e2eaee;border-radius:8px;padding:10px 12px;margin-top:12px}
+.logs div{padding:3px 0;border-bottom:1px dashed #e3eaee}
+.logs div:last-child{border-bottom:none}
+.upload-box{border:1.5px dashed #9cb7c2;background:#f7fbfc;border-radius:10px;padding:16px;margin:14px 0}
+.upload-box .row{margin-top:10px}
+@media(max-width:860px){.cols{grid-template-columns:1fr}article{padding:15px}nav button{padding:9px}header small{display:none}.paper{padding:12px}td{font-size:13px}}
+@media print{header,nav,footer,button,select,#head,.no-print{display:none!important}main{padding:0}article{border:0;box-shadow:none}body{background:#fff}.cols{display:block}}
+</style>
+</head>
+<body>
+<header>
+  <strong>∑</strong>
+  <b>MathReview</b>
+  <small>教师工作台 2.0</small>
+  <span class="push"></span>
+  <span id="mode-badge" class="tag">检查服务中…</span>
+  <span id="class-label">八年级（2）班</span>
+  <button class="ghost" onclick="resetDemo()">重置演示数据</button>
+</header>
+
+<main>
+  <div class="row" id="head">
+    <div>
+      <small id="hw-subject">数学 · 第 6 次作业</small>
+      <h1 id="hw-title">几何最值 · 将军饮马</h1>
+    </div>
+    <div class="push" id="state"></div>
+  </div>
+  <nav id="nav"></nav>
+  <div id="view"><article>正在加载 SQLite 作业数据…</article></div>
+  <footer>
+    <span>SQLite 持久化已开启 · 所有改分、红笔笔迹与复核记录刷新后保留</span>
+    <span class="push"></span>
+    <button onclick="print()">打印当前视图</button>
+  </footer>
+</main>
+
+<script>
+const $ = s => document.getElementById(s);
+const ASSIGNMENT_ID = 'hw-06';
+const tabs = ['作业收卷', '题库与组卷', '原卷复核', '班级诊断', '课堂白板', '学生报告'];
+const diagram = '<svg viewBox="0 0 325 160" width="300" role="img" aria-label="A 经 x 轴对称至 A′，A′B 与 x 轴交于 P"><path d="M20 96H311M70 151V6" stroke="#7895a4" fill="none"/><path d="M70 54L119.5 96L202 26" stroke="#007b70" stroke-width="2.5" fill="none"/><path d="M70 54V138L119.5 96" stroke="#d6653f" stroke-width="2" fill="none" stroke-dasharray="5 4"/><g fill="#163f51"><circle cx="70" cy="54" r="3"/><circle cx="70" cy="138" r="3"/><circle cx="202" cy="26" r="3"/><circle cx="119.5" cy="96" r="3"/><text x="35" y="51">A</text><text x="210" y="25">B</text><text x="125" y="115">P</text><text x="38" y="145">A′</text><text x="300" y="89">x</text><text x="51" y="15">y</text></g></svg>';
+const plain = diagram.replace(/<path d="M70 54V138[^>]*>/, '').replace(/<circle cx="70" cy="138"[^>]*>/, '').replace(/<text x="38" y="145">A′<\/text>/, '');
+
+let bundle = null;
+let health = { live_available: false, llm_provider: 'offline', llm_model: 'mock' };
+let page = 2;
+let selectedId = null;
+let draftScores = [];
+let draftComment = '';
+let draftInk = [];
+let reviewLogs = [];
+let focusStep = 0;
+let msg = '';
+let filterPending = false;
+let edition = 1;
+let showAnswer = false;
+let boardStrokes = [];
+let boardPen = '#d04431';
+let saving = false;
+let grading = false;
+
+const esc = s => String(s ?? '').replaceAll('&', '&amp;').replaceAll('<', '&lt;').replaceAll('>', '&gt;');
+const btn = (label, code, cls = '') => `<button class="${cls}" onclick="${code}">${label}</button>`;
+const tag = (s, cls = '') => `<span class="tag ${cls}">${s}</span>`;
+const sum = arr => arr.reduce((a, b) => a + b, 0);
+
+function submittedList() {
+  return (bundle?.submissions || []).filter(s => s.status !== 'missing');
+}
+
+function currentSub() {
+  const subs = submittedList();
+  return subs.find(s => s.id === selectedId) || subs[0] || null;
+}
+
+async function api(url, opts = {}) {
+  const res = await fetch(url, opts);
+  if (!res.ok) {
+    let detail = `HTTP ${res.status}`;
+    try { const j = await res.json(); detail = j.detail || detail; } catch {}
+    throw new Error(detail);
+  }
+  return res.json();
+}
+
+async function boot() {
+  try {
+    [health, bundle] = await Promise.all([
+      api('/api/health'),
+      api(`/api/assignments/${ASSIGNMENT_ID}`),
+    ]);
+    const subs = submittedList();
+    if (!selectedId && subs.length) selectedId = subs[0].id;
+    syncDraftFromCurrent();
+    await loadLogs();
+    renderHeader();
+    render();
+  } catch (e) {
+    $('view').innerHTML = `<article><h2 class="warn">加载失败</h2><p>${esc(e.message)}</p></article>`;
+  }
+}
+
+async function loadLogs() {
+  const sub = currentSub();
+  if (!sub) { reviewLogs = []; return; }
+  try {
+    const detail = await api(`/api/submissions/${sub.id}`);
+    reviewLogs = detail.review_logs || [];
+  } catch {
+    reviewLogs = [];
+  }
+}
+
+function syncDraftFromCurrent() {
+  const sub = currentSub();
+  if (!sub) return;
+  draftScores = [...sub.step_scores];
+  draftComment = sub.comment || '';
+  draftInk = JSON.parse(JSON.stringify(sub.ink || []));
+}
+
+function renderHeader() {
+  const a = bundle.assignment;
+  $('hw-subject').textContent = a.subject;
+  $('hw-title').textContent = a.title;
+  $('class-label').textContent = a.class_name;
+  const badge = $('mode-badge');
+  if (health.live_available) {
+    badge.textContent = `联网就绪 · 百度OCR + ${health.llm_provider} (${health.llm_model})`;
+    badge.className = 'tag live';
+  } else {
+    badge.textContent = '离线演示模式（配置 .env 可启用真卷批改）';
+    badge.className = 'tag';
+  }
+}
+
+async function go(nextPage, nextSubId = selectedId) {
+  page = nextPage;
+  if (nextSubId !== selectedId) {
+    selectedId = nextSubId;
+    syncDraftFromCurrent();
+    await loadLogs();
+  }
+  focusStep = 0;
+  msg = '';
+  render();
+}
+
+function onInputChange() {
+  const rubric = bundle.assignment.rubric;
+  let valid = true;
+  draftScores = rubric.map((r, i) => {
+    const el = $('p' + i);
+    if (!el || el.value === '' || !el.checkValidity()) { valid = false; return 0; }
+    return parseInt(el.value, 10);
+  });
+  draftComment = $('comment') ? $('comment').value : draftComment;
+  const sub = currentSub();
+  if ($('save')) $('save').disabled = !valid || saving;
+  if ($('score')) $('score').textContent = valid ? sum(draftScores) : '—';
+  if ($('total')) $('total').textContent = valid ? (sub.base_score + sum(draftScores)) : '—';
+  if ($('tip')) $('tip').textContent = valid ? '有未保存修改。点击「保存并确认」写入 SQLite。' : '请输入各采分点允许范围内的整数。';
+}
+
+async function saveReview() {
+  const sub = currentSub();
+  if (!sub || saving) return;
+  saving = true;
+  if ($('save')) $('save').disabled = true;
+  try {
+    const resp = await api(`/api/submissions/${sub.id}/review`, {
+      method: 'PATCH',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        step_scores: draftScores,
+        comment: draftComment,
+        ink: draftInk,
+        expected_version: sub.version,
+      }),
+    });
+    bundle = resp.bundle;
+    reviewLogs = resp.submission.review_logs || [];
+    syncDraftFromCurrent();
+    msg = `已保存到 SQLite（版本 v${resp.submission.version}），班级统计已同步更新。`;
+    render();
+  } catch (e) {
+    msg = `保存失败：${e.message}`;
+    if ($('tip')) $('tip').textContent = msg;
+  } finally {
+    saving = false;
+    if ($('save')) $('save').disabled = false;
+  }
+}
+
+async function generateReports() {
+  try {
+    bundle = await api(`/api/assignments/${ASSIGNMENT_ID}/reports/generate`, { method: 'POST' });
+    msg = `已按最新确认版本生成 ${bundle.generated_count} 份学生报告。`;
+    render();
+  } catch (e) {
+    alert('生成报告失败：' + e.message);
+  }
+}
+
+async function resetDemo() {
+  if (!confirm('确认重置为初始 6 人演示班数据？（将清空当前改分和上传记录）')) return;
+  bundle = await api(`/api/assignments/${ASSIGNMENT_ID}/reset`, { method: 'POST' });
+  const subs = submittedList();
+  selectedId = subs[0]?.id || null;
+  syncDraftFromCurrent();
+  await loadLogs();
+  msg = '已重置为初始演示数据。';
+  render();
+}
+
+function nextSubmission() {
+  const subs = submittedList();
+  const idx = subs.findIndex(s => s.id === selectedId);
+  const next = subs[(idx + 1) % subs.length];
+  if (next) go(2, next.id);
+}
+
+function locate(i) {
+  focusStep = i;
+  document.querySelectorAll('.hand').forEach((e, j) => e.classList.toggle('focus', i === j));
+}
+
+function setupCanvas(strokes, fixedColor) {
+  const c = $('ink');
+  if (!c) return;
+  const ctx = c.getContext('2d');
+  let active = null;
+  function paint() {
+    ctx.clearRect(0, 0, c.width, c.height);
+    for (const l of strokes) {
+      if (!l.pts || !l.pts.length) continue;
+      ctx.beginPath();
+      ctx.strokeStyle = l.color || '#d04431';
+      ctx.lineWidth = 4;
+      ctx.lineCap = 'round';
+      ctx.moveTo(l.pts[0][0], l.pts[0][1]);
+      for (let k = 1; k < l.pts.length; k++) ctx.lineTo(l.pts[k][0], l.pts[k][1]);
+      ctx.stroke();
+    }
+  }
+  function addPt(e) {
+    const r = c.getBoundingClientRect();
+    active.pts.push([
+      Math.round((e.clientX - r.left) * c.width / r.width),
+      Math.round((e.clientY - r.top) * c.height / r.height),
+    ]);
+    paint();
+  }
+  c.onpointerdown = e => {
+    c.setPointerCapture(e.pointerId);
+    active = { color: fixedColor || boardPen, pts: [] };
+    strokes.push(active);
+    addPt(e);
+    if (page === 2 && $('tip')) $('tip').textContent = '红笔标注已修改，点击「保存并确认」持久化。';
+  };
+  c.onpointermove = e => { if (active) addPt(e); };
+  c.onpointerup = c.onpointercancel = () => { active = null; };
+  if ($('undo')) $('undo').onclick = () => { strokes.pop(); paint(); };
+  paint();
+}
+
+function statusBadge(s) {
+  if (s.status === 'missing') return tag('未交', 'missing');
+  if (s.status === 'confirmed') {
+    return tag('已确认') + (s.report_stale ? ' ' + tag('报告已过期', 'stale') : '');
+  }
+  return '<em>待复核</em>';
+}
+
+function stepStatusLabel(st) {
+  if (st === 'ok') return '认可';
+  if (st === 'check') return '待核';
+  return '失分';
+}
+
+function renderMatrix(showFilter) {
+  const rows = bundle.submissions.filter(s => !(showFilter && filterPending && s.status !== 'pending_review'));
+  return `<div style="overflow:auto"><table>
+    <tr><th>学生卷</th><th>来源</th><th>前 10 题</th><th>第 11 题</th><th>总分</th><th>状态</th></tr>
+    ${rows.map(s => {
+      if (s.status === 'missing') {
+        return `<tr><td>${esc(s.student_name)}</td><td><small>—</small></td><td>—</td><td>—</td><td>—</td><td>${statusBadge(s)}</td></tr>`;
+      }
+      const modeText = s.grading_mode === 'live' ? '实测真批' : (s.grading_mode === 'offline' ? '离线试批' : '预设样卷');
+      return `<tr>
+        <td><b>${esc(s.student_name)}</b> <small>v${s.version}</small></td>
+        <td><small>${modeText}</small></td>
+        <td>${s.base_score}</td>
+        <td>${btn(`${s.step_total} / 20`, `go(2, ${s.id})`, s.step_total < 12 ? 'warn' : 'green')}</td>
+        <td><b>${s.total_score}</b></td>
+        <td>${statusBadge(s)}</td>
+      </tr>`;
+    }).join('')}
+  </table></div>`;
+}
+
+function render() {
+  if (!bundle) return;
+  const a = bundle.assignment;
+  const d = bundle.diagnostics;
+  const sub = currentSub();
+  const subs = submittedList();
+
+  $('state').innerHTML = `${tag(`已收 ${d.submitted_count} / ${d.total_students}`)} <em>待复核 ${d.pending_count} 份</em>`;
+  $('nav').innerHTML = tabs.map((t, i) => btn(t, `go(${i})`, page === i ? 'on' : '')).join('');
+
+  const picker = `<select aria-label="切换答卷" onchange="go(${page}, +this.value)">${
+    subs.map(s => `<option value="${s.id}" ${sub && s.id === sub.id ? 'selected' : ''}>${esc(s.student_name)}（${s.total_score}分）</option>`).join('')
+  }</select>`;
+
+  let left = '', right = '';
+
+  if (page === 0) {
+    const firstPending = subs.find(s => s.status === 'pending_review');
+    left = `
+      <div class="row">
+        <h2>收卷清单</h2>
+        ${btn(filterPending ? '看全部' : '只看待复核', 'filterPending=!filterPending;render()', 'push')}
+      </div>
+      ${renderMatrix(true)}
+      <p class="muted">缺交不记零分。点击「第 11 题」得分直达对应原卷复核。</p>`;
+    right = `
+      <h2>阅卷进度</h2>
+      <p class="num">${d.confirmed_count} / ${d.submitted_count}</p>
+      <div class="bar"><i style="width:${d.submitted_count ? Math.round(100 * d.confirmed_count / d.submitted_count) : 0}%"></i></div>
+      <aside>已收 ${d.submitted_count} 份，未交 ${d.missing_count} 份，待复核 ${d.pending_count} 份。</aside>
+      <div class="row">
+        ${btn(firstPending ? '继续复核 →' : '查看班级诊断', firstPending ? `go(2, ${firstPending.id})` : 'go(3)', 'cta')}
+        ${btn('导出班级 CSV', `window.location='/api/assignments/${ASSIGNMENT_ID}/export.csv'`)}
+      </div>
+      <h3>现场上传新答卷（Step 3 接入）</h3>
+      <div id="live-upload-slot" class="upload-box">
+        <small>支持上传手写数学卷图片（PNG/JPG）或文本（TXT），实时调用百度 OCR + DeepSeek 分步批改并写入本班列表。</small>
+      </div>`;
+  }
+
+  if (page === 1) {
+    left = `
+      <h2>我的题库 · MR-011</h2>
+      <p>${tag('轴对称')} ${tag('几何最值')} ${tag('20 分')}</p>
+      <div class="paper">${esc(a.question_text)}${plain}</div>
+      <aside>题目已复用：几何最值练习 · 原卷第 11 题 → MR-011 · 第 2 版</aside>`;
+    right = `
+      <h2>讲义预览 · 三版切分</h2>
+      <p class="row">${['紧凑讲义', '留白试卷', '教师含解版'].map((t, i) => btn(t, `edition=${i};render()`, i === edition ? 'cta' : '')).join('')}</p>
+      <div class="paper">11. ${esc(a.question_text)}${edition === 2 ? '<hr>' + esc(a.explain_text) : (edition === 1 ? '<p style="height:130px;border-bottom:1px dashed #bbb">解：</p>' : '')}</div>
+      <p>${btn('去白板讲评', 'go(4)')}</p>`;
+  }
+
+  if (page === 2 && sub) {
+    const imgHtml = sub.image_url
+      ? `<img class="paper-img" src="${esc(sub.image_url)}" alt="学生原卷图片">`
+      : plain;
+    const ocrBox = sub.ocr_text
+      ? `<details style="margin-top:10px"><summary>查看原始 OCR 识别文本（${sub.grading_mode === 'live' ? '百度手写 OCR' : '离线模式'}）</summary><pre style="white-space:pre-wrap;font-size:13px;background:#f5f8fa;padding:10px;border-radius:6px">${esc(sub.ocr_text)}</pre></details>`
+      : '';
+    left = `
+      <div class="row">
+        ${picker}
+        <small>${sub.image_url ? '真实原卷 · 可直接红笔圈画' : '三色原卷标注 · 可直接红笔圈画'}</small>
+        <button id="undo" class="push">撤销红笔</button>
+      </div>
+      <div class="paper">
+        <b>11. </b>${esc(a.question_text)}
+        ${imgHtml}
+        ${sub.step_lines.map((line, i) => {
+          const st = sub.step_statuses[i] || 'ok';
+          const cls = st === 'ok' ? '' : st;
+          return `<div id="line${i}" class="hand ${cls} ${focusStep === i ? 'focus' : ''}"><span class="badge">0${i + 1} ${stepStatusLabel(st)}</span>${esc(line)}</div>`;
+        }).join('')}
+        <canvas width="960" height="980" id="ink"></canvas>
+      </div>
+      ${ocrBox}`;
+
+    const logsHtml = reviewLogs.length
+      ? `<div class="logs"><b>复核修订记录（SQLite 持久化）</b>${reviewLogs.slice(0, 4).map(l =>
+          `<div>v${l.version} · ${esc(l.created_at.slice(11, 19))} · 采分点 [${l.old_scores.join(',')}] → [${l.new_scores.join(',')}]</div>`
+        ).join('')}</div>`
+      : '';
+
+    right = `
+      <div class="row">
+        <h2>逐步复核</h2>
+        ${statusBadge(sub)}
+        <small>v${sub.version}</small>
+        <div class="push"><span class="num" id="score">${sum(draftScores)}</span> / 20</div>
+      </div>
+      <small>点击左侧编号定位对应作答步骤；改分并保存后实时写入数据库</small>
+      ${a.rubric.map((r, i) => `
+        <div class="points">
+          ${btn('0' + r.id, `locate(${i})`)}
+          <div><b>${esc(r.label)}</b><br><small>${esc(r.note)}</small></div>
+          <div><input aria-label="${esc(r.label)}" id="p${i}" type="number" min="0" max="${r.max_score}" value="${draftScores[i]}" oninput="onInputChange()"> / ${r.max_score}</div>
+        </div>
+      `).join('')}
+      <h3>订正建议</h3>
+      <textarea id="comment" oninput="onInputChange()">${esc(draftComment)}</textarea>
+      <p>整卷总分　<b id="total">${sub.base_score + sum(draftScores)}</b> / ${a.total_full_score}</p>
+      <div class="row">
+        <button id="save" class="cta" onclick="saveReview()">保存并确认</button>
+        ${btn('下一份', 'nextSubmission()')}
+        ${btn('预览报告', 'go(5)')}
+      </div>
+      <p id="tip">${esc(msg)}</p>
+      ${logsHtml}`;
+  }
+
+  if (page === 3) {
+    left = `
+      <div class="row">
+        <h2>全班成绩矩阵</h2>
+        ${btn('导出班级 CSV', `window.location='/api/assignments/${ASSIGNMENT_ID}/export.csv'`, 'push')}
+      </div>
+      <small>点击第 11 题分数回到对应答卷；统计仅纳入已确认答卷</small>
+      ${renderMatrix(false)}`;
+    right = `
+      <h2>已确认平均分</h2>
+      <div class="num">${d.avg_total !== null ? d.avg_total : '—'}</div>
+      <small>仅统计已确认的 ${d.confirmed_count} 份（第 11 题均分 ${d.avg_step_total !== null ? d.avg_step_total : '—'} / 20）。未确认与缺交不混入统计。</small>
+      <h3>各采分点得分率</h3>
+      ${d.step_stats.map(st => `
+        <p>${esc(st.label)}　<b>${st.rate}%</b> <small>（${st.lost_count} 份失分）</small></p>
+        <div class="bar"><i style="width:${st.rate}%"></i></div>
+      `).join('')}
+      ${d.weakest_step ? `<aside>共性薄弱点：<b>${esc(d.weakest_step.label)}</b>（得分率 ${d.weakest_step.rate}%，${d.weakest_step.lost_count} 份失分）。</aside>` : ''}
+      ${btn('讲评第 11 题 →', 'go(4)', 'cta')}`;
+  }
+
+  if (page === 4) {
+    left = `
+      <h2>第 11 题 · 几何最值</h2>
+      <p>${esc(a.question_text)}</p>
+      ${showAnswer ? diagram : plain}
+      <p>${btn(showAnswer ? '收起解析' : '揭示答案与解析', 'showAnswer=!showAnswer;render()')}</p>
+      ${showAnswer ? `<aside>${esc(a.explain_text)}</aside>` : ''}
+      <details><summary>同类巩固题</summary><p>将 B 改为 (8, 3)，求最短路径并标出 P 的位置。</p><details><summary>参考答案</summary>长度 10，P(4, 0)。</details></details>`;
+    right = `
+      <div class="row">
+        <h2>课堂演草纸</h2>
+        <select aria-label="笔色" onchange="boardPen=this.value">
+          <option value="#d04431" ${boardPen === '#d04431' ? 'selected' : ''}>红笔</option>
+          <option value="#1966af" ${boardPen === '#1966af' ? 'selected' : ''}>蓝笔</option>
+          <option value="#203547" ${boardPen === '#203547' ? 'selected' : ''}>黑笔</option>
+        </select>
+        <button id="undo">撤销</button>
+      </div>
+      <canvas id="ink" width="740" height="620"></canvas>`;
+  }
+
+  if (page === 5 && sub) {
+    let reportBody = '';
+    if (sub.report_ready) {
+      reportBody = `
+        <p class="num">${sub.total_score} / ${a.total_full_score}</p>
+        <small>已锁定版本 v${sub.report_version} · 分数与成绩单严格一致</small>
+        ${a.rubric.map((r, i) => `<p>${esc(r.label)}　<b>${sub.step_scores[i]} / ${r.max_score}</b></p>`).join('')}
+        <aside>${esc(sub.comment)}</aside>
+        <details><summary>查看标准订正思路</summary><p>${esc(a.explain_text)}</p></details>
+        <p class="row" style="margin-top:14px">
+          ${btn('打开可打印 / 导出 PDF 报告', `window.open('/api/submissions/${sub.id}/report.html','_blank')`, 'cta')}
+        </p>`;
+    } else if (sub.report_stale) {
+      reportBody = `<aside class="warn-box"><b>旧报告已自动隐藏（版本已过期）</b><br>教师已将本卷修改为 v${sub.version}（原报告为 v${sub.report_version}）。请点击右侧「按确认分生成报告」重新生成，确保报告分数与终分一致。</aside>`;
+    } else if (sub.status === 'confirmed') {
+      reportBody = `<aside>分数已确认（v${sub.version}），等待教师点击右侧按钮生成报告。</aside>`;
+    } else {
+      reportBody = `<aside>教师尚未完成复核确认，暂不展示学生报告。</aside>`;
+    }
+
+    left = `<div class="row">${picker}<h2>学生视角 · 个人报告</h2></div>${reportBody}`;
+    right = `
+      <h2>教师发布控制</h2>
+      <p>已确认 <b>${d.confirmed_count}</b> 份，待生成或已过期 <b>${d.report_pending_count}</b> 份。</p>
+      <div class="row">
+        ${btn('按确认分生成报告', 'generateReports()', 'cta')}
+        ${btn('返回原卷复核', 'go(2)')}
+      </div>
+      <aside>每次教师改分后，旧报告自动失效隐藏，防止出现「成绩单和学生报告分数不一致」的事故。</aside>
+      <p id="tip">${esc(msg)}</p>`;
+  }
+
+  $('view').innerHTML = `<div class="cols"><article>${left}</article><article>${right}</article></div>`;
+  if (page === 2 && sub) setupCanvas(draftInk, '#d04431');
+  if (page === 4) setupCanvas(boardStrokes, null);
+  if (window.mountLiveUpload) window.mountLiveUpload();
+}
+
+boot();
+</script>
+</body>
+</html>
