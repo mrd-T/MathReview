@@ -898,7 +898,7 @@ def select_detail_handler(choice: str | None, detail_results: list[dict]):
 def _mode_banner() -> str:
     """展示当前运行模式，并映射后端模型名为可读中文名称。"""
     if is_llm_mock():
-        return "**离线演示 · 使用固定样例作答，分数仅供体验。请勿上传真实试卷。**"
+        return "**离线演示 · 第 2 页可直接试批四套测试卷。测试集按文件实际答案计分，普通上传使用固定示例。**"
     ocr_mode = "mock" if is_ocr_mock() else "百度 OCR"
     llm_mode = "mock" if is_llm_mock() else _display_llm_model_name()
     return (
@@ -967,6 +967,17 @@ def _render_logo_html() -> str:
 
 # ---------- UI 装配 ----------
 
+_samples = {p.name:p for p in sorted((Path(__file__).parent / "测试集").glob("*")) if p.is_dir()}
+
+
+async def run_sample(name):
+    folder = _samples[name]
+    questions = json.loads((folder / "题目和标准答案.json").read_text(encoding="utf8"))["questions"]
+    paths = [str(p) for p in sorted((folder / "答卷").glob("*.txt"))]
+    result = await grade_handler(paths, questions)
+    return (*result, questions, _locked_answers_df_update(_questions_to_rows(questions)), f"已载入 {name}")
+
+
 def build_ui() -> gr.Blocks:
     with gr.Blocks(title="MathReview · 数学阅卷助手") as demo:
         with gr.Column(elem_classes=["zhupi-header-wrap"]):
@@ -1023,6 +1034,9 @@ def build_ui() -> gr.Blocks:
                     export_file = gr.File(label="导出文件下载", interactive=False)
 
         with gr.Tab("2. 批改学生卷"):
+            with gr.Row(visible=is_llm_mock()):
+                sample_name = gr.Dropdown(choices=list(_samples), value=next(iter(_samples),None), label="离线测试集 · 每套 5 份答卷")
+                sample_btn = gr.Button("试批这套卷（替换当前结果）", variant="primary")
             gr.Markdown("**第二步**：上传 1 或多份学生卷，并发批改后查看结果")
 
             with gr.Row():
@@ -1129,6 +1143,7 @@ def build_ui() -> gr.Blocks:
             detail_results_state,
             homework_confirm_btn,
         ]
+        sample_btn.click(run_sample, inputs=[sample_name], outputs=[*_grade_outputs, answers_state, answers_df, setup_status])
         grade_btn.click(grade_handler, inputs=[student_files, answers_state], outputs=_grade_outputs)
 
         # 家庭作业模式确认按钮：绕过 answers_template，直接走 homework flow

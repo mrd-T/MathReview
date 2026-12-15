@@ -179,8 +179,8 @@ def _normalize_units(expr: str) -> str:
         number_str, unit = match.group(1), match.group(2).lower()
         factor = _ALL_UNITS[unit]
         try:
-            num = sympify(number_str)
-        except (SympifyError, SyntaxError):
+            num = Rational(number_str)
+        except (SympifyError, SyntaxError, TypeError, ValueError, ZeroDivisionError):
             return match.group(0)
         return str(num * factor)
 

@@ -1,0 +1,49 @@
+{
+  "questions": [
+    {
+      "qid": 1,
+      "stem": "[02] √8 的等价值",
+      "standard_answer": "2*sqrt(2)",
+      "type": "formula",
+      "subject": "math",
+      "student_answer": "",
+      "full_score": 20
+    },
+    {
+      "qid": 2,
+      "stem": "[02] √50−√8 的等价值",
+      "standard_answer": "3*sqrt(2)",
+      "type": "formula",
+      "subject": "math",
+      "student_answer": "",
+      "full_score": 20
+    },
+    {
+      "qid": 3,
+      "stem": "[02] 2x+3x 的和",
+      "standard_answer": "5*x",
+      "type": "formula",
+      "subject": "math",
+      "student_answer": "",
+      "full_score": 20
+    },
+    {
+      "qid": 4,
+      "stem": "[02] (x+1)(x-1) 的等价式",
+      "standard_answer": "x**2-1",
+      "type": "formula",
+      "subject": "math",
+      "student_answer": "",
+      "full_score": 20
+    },
+    {
+      "qid": 5,
+      "stem": "[02] 3(a+2)-a 的等价式",
+      "standard_answer": "2*a+6",
+      "type": "formula",
+      "subject": "math",
+      "student_answer": "",
+      "full_score": 20
+    }
+  ]
+}

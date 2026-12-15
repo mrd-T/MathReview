@@ -20,7 +20,7 @@ class ReviewTest(unittest.TestCase):
 
     def test_math(self):
         from utils.grading import grade_objective
-        for a,b in [("2x+3x","5x"),("300cm","3m"),("sqrt(8)","2*sqrt(2)")]:
+        for a,b in [("2x+3x","5x"),("300cm","3m"),("250cm","2.5m"),("sqrt(8)","2*sqrt(2)")]:
             self.assertTrue(grade_objective(a,b,"formula").is_correct)
         self.assertFalse(grade_objective("1","2","formula").is_correct)
 

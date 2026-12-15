@@ -401,6 +401,16 @@ class MatchStudentAnswerNode(AsyncNode):
         if not template:
             raise ValueError("answers_template 为空，无法批改；请先完成 Step 1 准备答案")
 
+        lines = prep_res["ocr_text"].lstrip("\ufeff").strip().splitlines()
+        if lines and lines[0].startswith("MathReview/"):
+            code = lines[0].split("/", 1)[1].strip()
+            pairs = [line.partition(":") for line in lines[1:] if line.strip()]
+            answers = {k.strip(): v.strip() for k, sep, v in pairs if sep}
+            if (len(pairs) != len(template) or set(answers) != {str(q["qid"]) for q in template}
+                    or any(not q["stem"].startswith(f"[{code}] ") for q in template)):
+                raise ValueError("请使用同一套测试题和答卷，每题一行，保留题号及冒号。")
+            return [dict(q, student_answer=answers[str(q["qid"])]) for q in template]
+
         # 构造题目简介（仅题号+题干），让 LLM 按题号抽取学生作答
         question_brief = "\n".join(
             f"Q{q.get('qid')}: {q.get('stem', '')}" for q in template
@@ -723,6 +733,9 @@ class CommentGenerationNode(AsyncNode):
         }
 
     async def exec_async(self, prep_res: dict) -> str:
+        if call_llm.is_llm_mock():
+            return (f"离线统计：答对 {prep_res['correct_count']}/{prep_res['total_count']} 题，"
+                    f"得分 {prep_res['total_score']:g}/{prep_res['total_full']:g}。请对照逐题明细复核。")
         prompt = load_prompt("comment").format(**prep_res)
         return await call_llm.acall_llm(prompt, json_mode=False, log_label="comment")
 

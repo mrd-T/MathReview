@@ -1,0 +1,49 @@
+{
+  "questions": [
+    {
+      "qid": 1,
+      "stem": "[04] 方程 3x-2=10 的解？A.2 B.3 C.4 D.5",
+      "standard_answer": "C",
+      "type": "choice",
+      "subject": "math",
+      "student_answer": "",
+      "full_score": 20
+    },
+    {
+      "qid": 2,
+      "stem": "[04] 下列哪些数是质数？A.2 B.4 C.5 D.9",
+      "standard_answer": "AC",
+      "type": "multi_choice",
+      "subject": "math",
+      "student_answer": "",
+      "full_score": 20
+    },
+    {
+      "qid": 3,
+      "stem": "[04] 判断：所有正方形都是矩形",
+      "standard_answer": "对",
+      "type": "judge",
+      "subject": "math",
+      "student_answer": "",
+      "full_score": 20
+    },
+    {
+      "qid": 4,
+      "stem": "[04] 判断：负数的平方是负数",
+      "standard_answer": "错",
+      "type": "judge",
+      "subject": "math",
+      "student_answer": "",
+      "full_score": 20
+    },
+    {
+      "qid": 5,
+      "stem": "[04] 函数 y=2x+1 的斜率？A.1 B.2 C.3 D.-2",
+      "standard_answer": "B",
+      "type": "choice",
+      "subject": "math",
+      "student_answer": "",
+      "full_score": 20
+    }
+  ]
+}
