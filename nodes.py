@@ -295,7 +295,7 @@ class OCRNode(AsyncNode):
         ctx = _ctx(shared, self.params)
         ctx["ocr_text"] = exec_res
         ctx["input_path"] = prep_res          # 后续节点可能要用
-        logger.info("[OCR] 识别完成 (%s)，长度 %d, 内容为：%s", Path(prep_res).name, len(exec_res), exec_res)
+        logger.info("[OCR] 识别完成，长度 %d", len(exec_res))
         return None
 
 

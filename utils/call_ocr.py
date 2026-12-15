@@ -22,6 +22,16 @@ from utils.config import is_ocr_mock, is_llm_mock
 
 logger = logging.getLogger(__name__)
 
+# HTTP 客户端的 INFO 请求日志会包含百度 URL 上的 access_token。
+class _SkipBaiduRequests(logging.Filter):
+    def filter(self, record):
+        return "aip.baidubce.com" not in record.getMessage()
+
+
+for _channel in ("httpx", "urllib3.connectionpool", "httpcore.http11"):
+    logging.getLogger(_channel).addFilter(_SkipBaiduRequests())
+
+
 # 百度 OCR 接口
 _BAIDU_TOKEN_URL = "https://aip.baidubce.com/oauth/2.0/token"
 # _BAIDU_HANDWRITING_URL = "https://aip.baidubce.com/rest/2.0/ocr/v1/accurate_basic"
@@ -89,7 +99,7 @@ def _parse_handwriting(body: dict) -> str:
 def _get_baidu_token_sync() -> str:
     if _cache_key() in _token_cache:
         return _token_cache[_cache_key()]
-    resp = requests.post(_BAIDU_TOKEN_URL, params=_baidu_token_params(), timeout=10)
+    resp = requests.post(_BAIDU_TOKEN_URL, data=_baidu_token_params(), timeout=10)
     resp.raise_for_status()
     token = resp.json()["access_token"]
     _token_cache[_cache_key()] = token
@@ -146,7 +156,7 @@ def recognize(image_path: str | Path) -> str:
 async def _get_baidu_token_async(client: httpx.AsyncClient) -> str:
     if _cache_key() in _token_cache:
         return _token_cache[_cache_key()]
-    resp = await client.post(_BAIDU_TOKEN_URL, params=_baidu_token_params(), timeout=10)
+    resp = await client.post(_BAIDU_TOKEN_URL, data=_baidu_token_params(), timeout=10)
     resp.raise_for_status()
     token = resp.json()["access_token"]
     _token_cache[_cache_key()] = token

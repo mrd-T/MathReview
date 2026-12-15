@@ -45,3 +45,7 @@ chmod +x run-wsl.sh
 迁移时原有输出另存于 data/windows-backup。日常图表位于 data/output，测试会覆盖同名图。当前本机启动的服务日志在 data/wsl.log。不要将日志、数据或 .env 提交到 Git。内存中的旧网页会话无法随源码迁移。
 
 默认演示模式不会请求 OCR 或大模型。只有脱敏数据并确认可使用外部服务后，才在项目根目录配置 .env 和模型接入点，再用 ./run-wsl.sh live 启动。当前未验证外部接口，日志有可能记录识别文本。不要将该单人版对外提供服务。
+
+## 单独验证百度手写识别
+
+在项目目录执行 `.venv/bin/python ocr_check.py /path/to/sample.png --send`。仅使用已脱敏的 PNG/JPEG 样图。每次将向百度发送一张图，可能消耗额度，识别文字显示在终端。无需豆包，未传 --send 时不会上传。网页默认仍为离线演示。
