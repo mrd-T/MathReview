@@ -56,6 +56,11 @@ _MASS_UNITS = {
     "t": Rational(1_000_000),
 }
 _ALL_UNITS = {**_LENGTH_UNITS, **_MASS_UNITS}
+_UNIT_DIMENSIONS = {
+    **{u: "UNITLEN" for u in _LENGTH_UNITS},
+    **{u: "UNITMASS" for u in _MASS_UNITS},
+}
+_DIM_SYMBOLS = {Symbol("UNITLEN"), Symbol("UNITMASS")}
 
 # 支持隐式乘法的 SymPy 解析变换集（如 ab → a*b、2x → 2*x）
 # 在 _normalize_units 处理完单位后使用，此时单位符号已替换为数值，不会误把 kg 拆成 k*g
@@ -170,19 +175,19 @@ def _grade_judge_synonyms(student: str, standard: str, full_score: float) -> Gra
 # ---------- 2. SymPy 等价（数字 / 公式 / 单位） ----------
 
 def _normalize_units(expr: str) -> str:
-    """把 '300cm' 这类带单位写法转成等价数值（基准单位）
+    """把 '300cm' 这类带单位写法转成带量纲符号的等价表达式（长度=UNITLEN、质量=UNITMASS）。
 
-    处理规则：长度统一到米、质量统一到克。
-    若同一个表达式里有多个不同维度的单位，只换算后逐个替换；最终交给 sympify 比较。
+    保留量纲符号后，300cm == 3m、1.2kg == 1200g 仍等价，而 2.5g != 2.5m、1m != 1g、2.5 != 2.5m。
     """
     def _replace(match: re.Match) -> str:
         number_str, unit = match.group(1), match.group(2).lower()
         factor = _ALL_UNITS[unit]
+        dim = _UNIT_DIMENSIONS[unit]
         try:
             num = Rational(number_str)
         except (SympifyError, SyntaxError, TypeError, ValueError, ZeroDivisionError):
             return match.group(0)
-        return str(num * factor)
+        return f"({num * factor})*{dim}"
 
     return _UNIT_PATTERN.sub(_replace, expr)
 
@@ -308,7 +313,7 @@ def _grade_sympy(
 
     # 代数书写形态：题干「因式分解」优先于「展开」；仅当数学等价且式子含符号变量时检查
     qt_note = f" qtype={qt}" if qt else ""
-    if eq and s_expr.free_symbols:
+    if eq and (s_expr.free_symbols - _DIM_SYMBOLS):
         want_fac = _stem_requires_factored_polynomial(stem)
         want_exp = _stem_requires_expanded_polynomial(stem) and not want_fac
         if want_fac:
