@@ -1,0 +1,103 @@
+{
+  "questions": [
+    {
+      "qid": 1,
+      "stem": "下列各数中，属于无理数的是（ ）。A. 3.14  B. √4  C. √5  D. 22/7",
+      "standard_answer": "C",
+      "type": "choice",
+      "subject": "math",
+      "student_answer": "",
+      "full_score": 5
+    },
+    {
+      "qid": 2,
+      "stem": "点 A(0, 3) 关于 x 轴对称的点的坐标为（ ）。A. (0, -3)  B. (0, 3)  C. (-3, 0)  D. (3, 0)",
+      "standard_answer": "A",
+      "type": "choice",
+      "subject": "math",
+      "student_answer": "",
+      "full_score": 5
+    },
+    {
+      "qid": 3,
+      "stem": "若三角形三边长分别为 6、8、10，则该三角形是（ ）。A. 锐角三角形  B. 直角三角形  C. 钝角三角形  D. 等边三角形",
+      "standard_answer": "B",
+      "type": "choice",
+      "subject": "math",
+      "student_answer": "",
+      "full_score": 5
+    },
+    {
+      "qid": 4,
+      "stem": "一次函数 y = 2x - 3 的图像不经过（ ）。A. 第一象限  B. 第二象限  C. 第三象限  D. 第四象限",
+      "standard_answer": "B",
+      "type": "choice",
+      "subject": "math",
+      "student_answer": "",
+      "full_score": 5
+    },
+    {
+      "qid": 5,
+      "stem": "计算：(-3)^2 + 16 ÷ 4 = ______",
+      "standard_answer": "13",
+      "type": "formula",
+      "subject": "math",
+      "student_answer": "",
+      "full_score": 10
+    },
+    {
+      "qid": 6,
+      "stem": "化简二次根式：√18 = ______",
+      "standard_answer": "3*sqrt(2)",
+      "type": "formula",
+      "subject": "math",
+      "student_answer": "",
+      "full_score": 10
+    },
+    {
+      "qid": 7,
+      "stem": "解一元一次方程 2x - 5 = 9，得 x = ______",
+      "standard_answer": "7",
+      "type": "formula",
+      "subject": "math",
+      "student_answer": "",
+      "full_score": 10
+    },
+    {
+      "qid": 8,
+      "stem": "直角三角形两直角边分别为 5 和 12，则斜边长为 ______",
+      "standard_answer": "13",
+      "type": "formula",
+      "subject": "math",
+      "student_answer": "",
+      "full_score": 10
+    },
+    {
+      "qid": 9,
+      "stem": "底边长为 12 cm、高为 7 cm 的三角形面积为 ______ cm²",
+      "standard_answer": "42",
+      "type": "formula",
+      "subject": "math",
+      "student_answer": "",
+      "full_score": 10
+    },
+    {
+      "qid": 10,
+      "stem": "单位换算：250 cm = ______（结果用 m 表示并带单位）",
+      "standard_answer": "2.5m",
+      "type": "formula",
+      "subject": "math",
+      "student_answer": "",
+      "full_score": 10
+    },
+    {
+      "qid": 11,
+      "stem": "【几何解答题】已知 A(0, 3)、B(6, 5)，点 P 在 x 轴上移动，求 PA + PB 的最小值并说明理由。",
+      "standard_answer": "作点 A 关于 x 轴的对称点 A'(0, -3)（4分）；因 P 在对称轴 x 轴上，PA = PA'，由三角形两边之和不小于第三边得 PA + PB = PA' + PB >= A'B（6分）；计算 A'B = √(6^2 + 8^2) = 10（6分）；当 P 为线段 A'B 与 x 轴交点 (9/4, 0) 时取等，最小值为 10（4分）。",
+      "type": "math_solve",
+      "subject": "math",
+      "student_answer": "",
+      "full_score": 20
+    }
+  ]
+}
