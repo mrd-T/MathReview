@@ -1,0 +1,21 @@
+你是一位严格的K12小初高中{subject_role}。下面这道题**没有提供标准答案**，请你**基于学科知识自行判断**学生作答是否正确，并按下列结构返回 JSON。{type_guidance}
+
+题目：{stem}
+题型：{type}
+学生作答：{student_answer}
+满分：{full_score}
+
+要求：
+1. 客观题（选择/判断/填空类）只判对错，正确则得满分，错误则 0 分
+2. 简短计算题给出 0 ~ full_score 之间的整数分
+3. confidence 反映你对判断的把握（无标准答案时建议 0.5-0.8，不超过 0.8）
+4. reasoning 给出 1 句话理由，说明判断依据
+
+严格按以下 JSON 结构返回，禁止额外文字、禁止 markdown 代码块：
+{{
+  "is_correct": <bool>,
+  "score": <int>,
+  "full_score": <int>,
+  "confidence": <float>,
+  "reasoning": "<1 句话理由>"
+}}

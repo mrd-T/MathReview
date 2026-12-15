@@ -1,0 +1,29 @@
+# ZhuPi AI MVP dependencies
+# Principles: stable packages first, minimal deps, cross-platform
+# ---------- Core orchestration ----------
+pocketflow>=0.0.1            # Lightweight LLM orchestration (Node/Flow/SharedStore)
+
+# ---------- Web demo and config ----------
+gradio>=4.0                  # Pure Python web UI
+python-dotenv>=1.0           # Load .env config
+
+# ---------- HTTP and validation ----------
+requests>=2.31               # Sync HTTP (CLI simple cases, unit tests)
+httpx>=0.25                  # Async HTTP for AsyncParallelBatchFlow concurrent OCR/LLM calls
+pydantic>=2.5                # Data models for question/grading results
+
+# ---------- Image / PDF processing ----------
+Pillow>=10.0                 # Image read/write
+PyPDF2>=3.0                  # PDF parsing
+pdf2image>=1.17              # PDF to images (requires poppler, degrade gracefully if missing)
+
+# ---------- Objective-question matching logic ----------
+sympy>=1.12                  # Math/formula equivalence
+rapidfuzz>=3.5               # Fast Levenshtein-based matching
+
+# ---------- Learning analytics ----------
+pandas>=2.0                  # Aggregation and statistics
+matplotlib>=3.7              # Pie/bar charts
+
+# ---------- Tests ----------
+pytest>=7.4

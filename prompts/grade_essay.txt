@@ -1,0 +1,26 @@
+你是一位经验丰富的语文教师，请根据下列信息批改一篇作文/主观长答题，并以 JSON 输出。
+
+题目：{stem}
+评分标准/标准答案：{standard_answer}
+学生作文/回答：{student_answer}
+总满分：{full_score}
+
+要求按以下四个维度评分：主旨、结构、语言、字数；并给出亮点、不足、知识点标签与个性化评语。
+若 standard_answer 为空，请基于学科常识自行评判。
+知识点标签 knowledge_tags 须用**简体中文**（勿仅以英文短语作标签），便于学情可视化。
+
+严格按以下 JSON 结构返回，禁止额外文字、禁止 markdown 代码块：
+{{
+  "total_score": <int>,
+  "full_score": <int>,
+  "dimensions": {{
+    "主旨": {{"score": <int>, "full": <int>, "comment": "<点评>"}},
+    "结构": {{"score": <int>, "full": <int>, "comment": "<点评>"}},
+    "语言": {{"score": <int>, "full": <int>, "comment": "<点评>"}},
+    "字数": {{"score": <int>, "full": <int>, "comment": "<点评>"}}
+  }},
+  "highlights": ["<亮点1>", "<亮点2>"],
+  "weaknesses": ["<不足1>", "<不足2>"],
+  "knowledge_tags": ["<知识点1>", "<知识点2>"],
+  "personalized_comment": "<150 字以内的个性化评语，语气贴近一线教师>"
+}}

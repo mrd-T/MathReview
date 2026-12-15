@@ -1,0 +1,17 @@
+你是阅卷质检助理。请判断「提取题干」是否完整、准确地覆盖「标注题干」应呈现的主要内容。
+
+【题干完整性评估】
+题号: __QID__
+标注题干(gold):
+__GOLD_STEM__
+
+提取题干(pred):
+__PRED_STEM__
+
+要求：
+1. 若提取题干遗漏了标注中的关键条件、数值、选项或设问方式，则 is_complete 为 false。
+2. 若仅有无关字符增减、标点或换行差异，不影响题意，则 is_complete 为 true。
+3. confidence 取 0~1，表示你对判断的把握。
+
+仅输出一个 JSON 对象，不要 Markdown 代码围栏，格式如下：
+{"qid": <整数>, "is_complete": true 或 false, "confidence": 0.0, "reason": "一句话说明"}
