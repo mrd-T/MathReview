@@ -1,0 +1,94 @@
+{
+  "questions": [
+    {
+      "qid": 1,
+      "stem": "关于 x 的分式方程 x/(x-2) - 1 = k/(x-2) 有增根，则常数 k 的值为（ ）。A. 2  B. -2  C. 0  D. 2 或 0",
+      "standard_answer": "A",
+      "type": "choice",
+      "subject": "math",
+      "student_answer": "",
+      "full_score": 5
+    },
+    {
+      "qid": 2,
+      "stem": "若化简 √((x-3)^2) + |x-2| 在某区间内为常数 1，则 x 的取值范围是（ ）。A. x>=3  B. x<=2  C. 2<=x<=3  D. x>=2",
+      "standard_answer": "C",
+      "type": "choice",
+      "subject": "math",
+      "student_answer": "",
+      "full_score": 5
+    },
+    {
+      "qid": 3,
+      "stem": "已知 √(x-1) + |y+2| + (z-3)^2 = 0，求代数式 (x+y+z)/(xyz) 的值。",
+      "standard_answer": "-1/3",
+      "type": "formula",
+      "subject": "math",
+      "student_answer": "",
+      "full_score": 8
+    },
+    {
+      "qid": 4,
+      "stem": "若关于 x 的分式方程 (x-1)/(x-3) + k/(3-x) = 2 无解，则实数 k = ______。",
+      "standard_answer": "2",
+      "type": "formula",
+      "subject": "math",
+      "student_answer": "",
+      "full_score": 8
+    },
+    {
+      "qid": 5,
+      "stem": "化简计算：√18 - √8 + 2/√2 = ______。",
+      "standard_answer": "2*sqrt(2)",
+      "type": "formula",
+      "subject": "math",
+      "student_answer": "",
+      "full_score": 8
+    },
+    {
+      "qid": 6,
+      "stem": "单位换算（量纲检测）：将 250 cm 换算为米（带单位）= ______。",
+      "standard_answer": "2.5m",
+      "type": "formula",
+      "subject": "math",
+      "student_answer": "",
+      "full_score": 8
+    },
+    {
+      "qid": 7,
+      "stem": "若代数式 √(x-2)/(x-4) 在实数范围内有意义，则 x 的取值范围是 ______。",
+      "standard_answer": "x>=2且x!=4",
+      "type": "short_answer",
+      "subject": "math",
+      "student_answer": "",
+      "full_score": 8
+    },
+    {
+      "qid": 8,
+      "stem": "解一元二次方程 x^2 - 5x + 6 = 0，写出全部实数根。",
+      "standard_answer": "x1=2, x2=3",
+      "type": "short_answer",
+      "subject": "math",
+      "student_answer": "",
+      "full_score": 10
+    },
+    {
+      "qid": 9,
+      "stem": "【几何综合】在 Rt△ABC 中，∠C=90°，AC=6，BC=8，点 O 在 AB 上，以 O 为圆心、OA 为半径作圆 O 交 AC 于点 D，切 BC 于点 E。求：(1) 证明 OE ⊥ BC 且 OE ∥ AC；(2) 求圆 O 的半径 r。",
+      "standard_answer": "(1) 连接 OE，因为 BC 是圆 O 的切线、E 为切点，所以 OE ⊥ BC（4分）；又 ∠C=90° 即 AC ⊥ BC，故 OE ∥ AC（4分）。(2) 由勾股定理得 AB = √(6^2+8^2) = 10（3分）；由 OE ∥ AC 得 △BEO ∽ △BCA（3分），故 OE/AC = BO/BA，即 r/6 = (10-r)/10，解得 10r = 60 - 6r，16r = 60，r = 15/4（4分）。",
+      "type": "math_solve",
+      "subject": "math",
+      "student_answer": "",
+      "full_score": 18
+    },
+    {
+      "qid": 10,
+      "stem": "【中考二次函数压轴】抛物线 y = -x^2 + bx + c 经过 A(-1, 0) 和 B(3, 0)，与 y 轴交于 C。(1) 求抛物线解析式及点 C 坐标；(2) 点 P 是第一象限抛物线上动点，求 △PBC 面积的最大值；(3) 在对称轴上是否存在点 Q，使 △QBC 为等腰三角形？若存在，写出所有满足条件的 Q 点纵坐标分类思路（需分类讨论 QB=QC、BC=BQ、CB=CQ 三种情况）。",
+      "standard_answer": "(1) 将 A(-1,0)、B(3,0) 代入得解析式 y = -x^2 + 2x + 3，令 x=0 得 C(0, 3)（6分）。(2) 直线 BC 解析式为 y = -x + 3，设 P(t, -t^2+2t+3) (0<t<3)，过 P 作铅垂线交 BC 于 D(t, -t+3)，则 PD = -t^2+3t，S△PBC = 1/2 * PD * 3 = -3/2*(t-3/2)^2 + 27/8，当 t=3/2 时最大面积为 27/8（8分）。(3) 对称轴 x=1，设 Q(1, m)，需分类讨论：①QB=QC 得 m=1；②BC=BQ 得 (1-3)^2+m^2=18，m=±√14；③CB=CQ 得 1^2+(m-3)^2=18，m=3±√17（共5解，缺分类讨论按漏解扣分，共8分）。",
+      "type": "math_solve",
+      "subject": "math",
+      "student_answer": "",
+      "full_score": 22
+    }
+  ]
+}
