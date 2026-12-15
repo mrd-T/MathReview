@@ -2,6 +2,8 @@
 
 基于 [Qnh233/zhupiAI](https://github.com/Qnh233/zhupiAI/tree/1aa0f710a2ed8c2301e0b0b7446e7aec9ffc5bb0) 二次开发，保留原作者 HaoNaruto 的 [MIT 许可](LICENSE)。原项目说明见 [UPSTREAM.md](UPSTREAM.md)。本版以本文档为准。
 
+[WSL 启动与恢复](WSL.md) · [项目设计与开发规划](DESIGN.md)
+
 ## 一键测试
 
 离线模式在第二页选择内置测试集，点击试批。四套专用 TXT 按实际答案计分，见[测试说明](测试集/使用说明.md)。

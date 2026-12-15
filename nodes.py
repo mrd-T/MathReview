@@ -228,7 +228,7 @@ def _subjective_dim_blocks_for_comment(results: list[dict]) -> str:
 
 
 # 中文配置 matplotlib：避免饼图标签乱码
-plt.rcParams["font.sans-serif"] = ["Noto Sans CJK SC", "Microsoft YaHei", "SimHei", "DejaVu Sans"]
+plt.rcParams["font.sans-serif"] = ["Noto Sans CJK SC", "Noto Sans CJK JP", "Microsoft YaHei", "SimHei", "DejaVu Sans"]
 plt.rcParams["axes.unicode_minus"] = False
 
 
