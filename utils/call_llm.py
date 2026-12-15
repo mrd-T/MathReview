@@ -264,7 +264,16 @@ def _extract_json(text: str) -> Any:
 
 
 def _build_payload(prompt: str, json_mode: bool, temperature: float) -> tuple[str, dict, dict]:
-    """构造豆包 API 请求所需的 url / headers / payload"""
+    """DeepSeek uses a fixed host; never reuse its key for a custom endpoint."""
+    if os.getenv("DEEPSEEK_API_KEY"):
+        return (
+            "https://api.deepseek.com/chat/completions",
+            {"Authorization": "Bearer " + os.environ["DEEPSEEK_API_KEY"],
+             "Content-Type": "application/json"},
+            {"model": os.getenv("DEEPSEEK_MODEL") or "deepseek-flash",
+             "messages": [{"role": "user", "content": prompt}],
+             "thinking": {"type": "disabled"}},
+        )
     api_key = os.getenv("DOUBAO_API_KEY", "")
     model = os.getenv("DOUBAO_MODEL", "doubao-pro-4k")
     base_url = os.getenv("DOUBAO_BASE_URL", "https://ark.cn-beijing.volces.com/api/v3")
@@ -322,7 +331,7 @@ def call_llm(
                     "[call_llm]%s HTTP %s body=%s",
                     _tag,
                     resp.status_code,
-                    (resp.text or "")[:4000],
+                    "[redacted]",
                 )
             resp.raise_for_status()
             content: str = resp.json()["choices"][0]["message"]["content"]
@@ -397,7 +406,7 @@ async def acall_llm(
                     _tag,
                     resp.status_code,
                     resp.reason_phrase,
-                    (resp.text or "")[:4000],
+                    "[redacted]",
                 )
             resp.raise_for_status()
             content: str = resp.json()["choices"][0]["message"]["content"]

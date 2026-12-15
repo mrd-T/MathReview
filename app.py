@@ -902,12 +902,14 @@ def _mode_banner() -> str:
     ocr_mode = "mock" if is_ocr_mock() else "百度 OCR"
     llm_mode = "mock" if is_llm_mock() else _display_llm_model_name()
     return (
-        f"**运行模式**：OCR = `{ocr_mode}`，LLM = `{llm_mode}`  "
+        f"**联网批改**　{ocr_mode} · {llm_mode}。图片会发送到 OCR 服务，文字会发送到模型服务。请先脱敏，调用可能计费。"
     )
 
 
 def _display_llm_model_name() -> str:
     """从后端环境变量读取模型名，并映射成前端易读文案。"""
+    if os.getenv("DEEPSEEK_API_KEY"):
+        return "DeepSeek / " + (os.getenv("DEEPSEEK_MODEL") or "deepseek-flash")
     model_name = os.getenv("DOUBAO_MODEL", "doubao-pro-4k").strip().lower()
 
     # 关键字映射：优先命中更具体的模型能力描述
@@ -1216,5 +1218,6 @@ if __name__ == "__main__":
         server_name=_listen_host,
         server_port=_listen_port,
         share=False,
+        blocked_paths=[str(Path(__file__).resolve().parent / ".env")],
         css=_APP_CSS,
     )

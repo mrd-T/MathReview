@@ -49,3 +49,9 @@ chmod +x run-wsl.sh
 ## 单独验证百度手写识别
 
 在项目目录执行 `.venv/bin/python ocr_check.py /path/to/sample.png --send`。仅使用已脱敏的 PNG/JPEG 样图。每次将向百度发送一张图，可能消耗额度，识别文字显示在终端。无需豆包，未传 --send 时不会上传。网页默认仍为离线演示。
+
+## DeepSeek 联网版
+
+本机在 .env 中设置 DEEPSEEK_API_KEY 和 DEEPSEEK_MODEL，默认模型为 deepseek-flash。有 DeepSeek 密钥时优先选用它；只配置豆包时沿用原接口。图片由百度手写识别处理，文本由所选模型处理。先去除姓名等个人信息，联网请求可能产生费用。
+
+在 WSL 项目目录执行 `./run-wsl.sh live`，打开 http://127.0.0.1:7863 。离线版继续使用 `./run-wsl.sh demo` 和 7862 端口。内置测试集用于离线模式。两个版本共用输出目录，请分别使用并及时导出结果。

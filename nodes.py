@@ -351,7 +351,7 @@ class ParseQuestionNode(AsyncNode):
         result = await call_llm.acall_llm(
             prompt, json_mode=True, log_label=prep_res["prompt_name"]
         )
-        logger.info(f"LLM 返回结果为：{result}")
+        logger.info("题目解析请求完成")
         res = None
         if isinstance(result, dict) and "questions" in result:
             res = result["questions"]

@@ -42,10 +42,10 @@ def is_ocr_mock() -> bool:
 
 
 def is_llm_mock() -> bool:
-    """LLM 是否走 mock：强制开关打开 或 DOUBAO_API_KEY 缺失"""
+    """LLM 是否走 mock：强制开关打开 或两个模型服务均未配置"""
     if force_mock():
         return True
-    return not os.getenv("DOUBAO_API_KEY")
+    return not (os.getenv("DEEPSEEK_API_KEY") or os.getenv("DOUBAO_API_KEY"))
 
 
 def get_lev_thresholds() -> tuple[float, float]:
