@@ -1,7 +1,7 @@
 @echo off
 setlocal
 set "URL=http://127.0.0.1:7862"
-powershell.exe -NoProfile -Command "try { if ((Invoke-RestMethod -Uri 'http://127.0.0.1:7862/config' -TimeoutSec 4).title -like 'MathReview*') { exit 0 } } catch {} exit 1"
+powershell.exe -NoProfile -Command "if (curl.exe --noproxy '*' -fsS --max-time 4 http://127.0.0.1:7862/config | Select-String -SimpleMatch 'MathReview' -Quiet) {exit 0}; exit 1" 2>nul
 if not errorlevel 1 (
   start "" "%URL%"
   exit /b 0
