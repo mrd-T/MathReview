@@ -2,7 +2,7 @@
 
 基于 [Qnh233/zhupiAI](https://github.com/Qnh233/zhupiAI/tree/1aa0f710a2ed8c2301e0b0b7446e7aec9ffc5bb0) 二次开发，保留原作者 HaoNaruto 的 [MIT 许可](LICENSE)。原项目说明见 [UPSTREAM.md](UPSTREAM.md)。本版以本文档为准。
 
-[WSL 启动与恢复](WSL.md) · [项目设计与开发规划](DESIGN.md)
+[WSL 启动与恢复](WSL.md) · [项目设计与开发规划](DESIGN.md) · [教师工作台 V2 设计](docs/teacher-v2/MathReview-功能设计V2.md)
 
 ## 一键测试
 
@@ -28,7 +28,7 @@ python -m venv .venv
 
 ## 真实模式
 
-复制 .env.example 为 .env，填写百度手写 OCR 和火山方舟豆包的密钥及模型接入点。用 python app.py 启动，检查页面顶部的模式提示。演示启动脚本始终强制离线评分。PDF 输入还需安装 Poppler 并加入 PATH，建议先用单张图片。每位学生单独一个文件。
+复制 .env.example 为 .env，填写百度手写 OCR 密钥，以及 DeepSeek 密钥（默认 deepseek-flash，配置后优先使用）或火山方舟豆包的密钥及模型接入点。用 python app.py 或 ./run-wsl.sh live（监听 7863 端口）启动，检查页面顶部的模式提示。演示启动脚本始终强制离线评分。单独验证 OCR 可运行 python ocr_check.py <样图路径> --send。PDF 输入还需安装 Poppler 并加入 PATH，建议先用单张图片。每位学生单独一个文件。
 
 真实模式会向所配置的服务发送图片或文本，可能产生费用。请先用脱敏样卷，逐题核对公式、图形、分数和评语。不要把 .env、学生答卷或批改记录提交到 Git。请勿直接对公网开放。
 
