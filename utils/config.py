@@ -38,7 +38,7 @@ def is_ocr_mock() -> bool:
     """OCR 是否走 mock：强制开关打开 或 任一 Key 缺失"""
     if force_mock():
         return True
-    return not (os.getenv("BAIDU_OCR_API_KEY") and os.getenv("BAIDU_OCR_SECRET_KEY"))
+    return is_llm_mock() or not (os.getenv("BAIDU_OCR_API_KEY") and os.getenv("BAIDU_OCR_SECRET_KEY"))
 
 
 def is_llm_mock() -> bool:

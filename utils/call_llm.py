@@ -205,6 +205,8 @@ def _mock_dispatch(prompt: str, json_mode: bool) -> Any:
 
     顺序至关重要：从最具体的关键字开始匹配，避免误判。
     """
+    if "总体评语" in prompt[:100]:
+        return "【演示评语】" + _mock_comment(prompt)
     # 1. 抽取学生作答（最特征化的关键字组合，优先匹配）
     if "按题号抽取" in prompt or ("题目集" in prompt and "学生卷" in prompt):
         return _MOCK_STUDENT_ANSWERS if json_mode else json.dumps(

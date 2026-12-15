@@ -25,7 +25,7 @@ import unicodedata
 from dataclasses import dataclass
 
 from rapidfuzz import fuzz
-from sympy import Rational, sympify
+from sympy import Rational, sympify, Integer, Float, Symbol, sqrt, pi
 from sympy.core.sympify import SympifyError
 from sympy.parsing.sympy_parser import (
     implicit_multiplication_application,
@@ -229,6 +229,21 @@ def _is_irreducible_fraction_literal(ans: str) -> bool:
     return math.gcd(abs(num), abs(den)) == 1
 
 
+def _parse_math(text):
+    """Accept short arithmetic, variables and square roots from OCR."""
+    text = re.sub(r"√(\d+)", r"sqrt(\1)", text.replace("√(", "sqrt("))
+    text = text.replace("^", "**").replace("×", "*").replace("÷", "/").replace("π", "pi")
+    if len(text) > 128 or not re.fullmatch(r"[a-zA-Z0-9+*/(). -]+", text):
+        raise ValueError("Unsupported formula")
+    if re.search(r"(?<![0-9])\.|\.(?![0-9])|\d{12}|\d[eE]|//", text):
+        raise ValueError("Unsupported number")
+    if "**" in text and (text.count("**") > 1 or not re.search(r"\*\*[ ]*[0-9](?![0-9.])", text)):
+        raise ValueError("Unsupported exponent")
+    scope = {"__builtins__": {}, "Integer": Integer, "Float": Float,
+             "Symbol": Symbol, "sqrt": sqrt, "pi": pi}
+    return parse_expr(text, global_dict=scope, transformations=_SYMPY_TRANSFORMATIONS)
+
+
 def _grade_sympy(
     student: str,
     standard: str,
@@ -257,8 +272,8 @@ def _grade_sympy(
     t_text = _normalize_units(str(standard).strip())
     try:
         # parse_expr + 隐式乘法变换：ab → a*b，2x → 2*x
-        s_expr = parse_expr(s_text, transformations=_SYMPY_TRANSFORMATIONS)
-        t_expr = parse_expr(t_text, transformations=_SYMPY_TRANSFORMATIONS)
+        s_expr = _parse_math(s_text)
+        t_expr = _parse_math(t_text)
 
         # 展开多项式 + 化简为统一形式，再做数学等价判断
         s_norm = s_expr.expand().simplify()
@@ -266,10 +281,8 @@ def _grade_sympy(
 
         # sympy 内置方法：严格判断【数学等价】，无视书写格式差异
         eq = s_norm.equals(t_norm)
-    except (SympifyError, SyntaxError, TypeError, ValueError) as e:
-        # 解析失败 → 降级到 Levenshtein，避免直接判错
-        logger.debug("[grade_sympy] SymPy 解析失败，降级 Levenshtein：%s", e)
-        return _grade_levenshtein(student, standard, full_score)
+    except (SympifyError, SyntaxError, TypeError, ValueError, NameError, AttributeError, ArithmeticError, IndexError):
+        return GradeResult(False, 0.0, full_score, 0.0, "unknown", "无法解析数学表达式，需人工复核")
 
     # 化简题 + 标准是「最简分数」字面量（如 a/b）：才要求学生也写成最简分数字面。
     # 避免代数化简题（如 a(b+c) 展开为标准 ab+ac vs 学生 a*b+a*c）误被分数字面规则打死。

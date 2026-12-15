@@ -4,7 +4,7 @@
 
 mock 策略：
 - 同名 txt：image.png → image.txt 存在则直接读取（用于演示样例）
-- 兜底：返回内置示例文本，确保流水线不会因 OCR 失败而中断
+- 仅离线演示使用内置文本。真实识别失败时中止。
 """
 
 from __future__ import annotations
@@ -18,7 +18,7 @@ from pathlib import Path
 import httpx
 import requests
 
-from utils.config import is_ocr_mock
+from utils.config import is_ocr_mock, is_llm_mock
 
 logger = logging.getLogger(__name__)
 
@@ -84,29 +84,6 @@ def _parse_handwriting(body: dict) -> str:
     return "\n".join(lines)
 
 
-def _fallback_text_on_ocr_failure(image_path: str | Path, err: Exception) -> str:
-    """真实 OCR 失败时回退文本，避免整条批改链路中断。
-
-    回退优先级：
-    1) 同名 sidecar 文本（便于对齐样例数据）
-    2) 内置 mock 文本（保证最小可运行）
-    """
-    text = _read_sidecar_text(image_path)
-    if text is not None:
-        logger.warning(
-            "[OCR fallback] 真实 OCR 调用失败，已回退同名 txt：%s；错误=%s",
-            image_path,
-            err,
-        )
-        return text
-    logger.warning(
-        "[OCR fallback] 真实 OCR 调用失败，且未找到同名 txt，改用内置 mock 文本：%s；错误=%s",
-        image_path,
-        err,
-    )
-    return _DEFAULT_MOCK_TEXT
-
-
 # ---------- 同步实现 ----------
 
 def _get_baidu_token_sync() -> str:
@@ -146,6 +123,8 @@ def recognize(image_path: str | Path) -> str:
     if image_path.lower().endswith(".txt") and Path(image_path).exists():
         return Path(image_path).read_text(encoding="utf-8")
 
+    if is_ocr_mock() and not is_llm_mock():
+        raise RuntimeError("图片批改需要配置百度 OCR")
     if is_ocr_mock():
         logger.debug("[recognize] 走 mock 分支")
         text = _read_sidecar_text(image_path)
@@ -158,9 +137,8 @@ def recognize(image_path: str | Path) -> str:
 
     try:
         return _baidu_handwriting_sync(image_path)
-    except Exception as e:
-        # 兜底：把不可恢复的云端错误降级为本地 mock，保证 Demo 与评测流程可继续
-        return _fallback_text_on_ocr_failure(image_path, e)
+    except Exception:
+        raise RuntimeError("OCR 识别失败，请核对服务配置及文件格式后重试") from None
 
 
 # ---------- 异步实现 ----------
@@ -201,6 +179,8 @@ async def arecognize(image_path: str | Path) -> str:
         await asyncio.sleep(0)
         return Path(image_path).read_text(encoding="utf-8")
 
+    if is_ocr_mock() and not is_llm_mock():
+        raise RuntimeError("图片批改需要配置百度 OCR")
     if is_ocr_mock():
         await asyncio.sleep(0)
         logger.debug("[arecognize] 走 mock 分支")
@@ -214,7 +194,5 @@ async def arecognize(image_path: str | Path) -> str:
 
     try:
         return await _baidu_handwriting_async(image_path)
-    except Exception as e:
-        # 异步链路同样兜底，避免 PocketFlow AsyncNode 因 OCR 报错直接终止
-        await asyncio.sleep(0)
-        return _fallback_text_on_ocr_failure(image_path, e)
+    except Exception:
+        raise RuntimeError("OCR 识别失败，请核对服务配置及文件格式后重试") from None

@@ -897,6 +897,8 @@ def select_detail_handler(choice: str | None, detail_results: list[dict]):
 
 def _mode_banner() -> str:
     """展示当前运行模式，并映射后端模型名为可读中文名称。"""
+    if is_llm_mock():
+        return "**离线演示 · 使用固定样例作答，分数仅供体验。请勿上传真实试卷。**"
     ocr_mode = "mock" if is_ocr_mock() else "百度 OCR"
     llm_mode = "mock" if is_llm_mock() else _display_llm_model_name()
     return (
@@ -966,7 +968,7 @@ def _render_logo_html() -> str:
 # ---------- UI 装配 ----------
 
 def build_ui() -> gr.Blocks:
-    with gr.Blocks(title="朱批 ZhuPi · 智能作业批改") as demo:
+    with gr.Blocks(title="MathReview · 数学阅卷助手") as demo:
         with gr.Column(elem_classes=["zhupi-header-wrap"]):
             with gr.Row(elem_classes=["zhupi-header-row"]):
                 # Logo 列固定宽度，避免和标题列 1:1 平分空间
@@ -974,7 +976,7 @@ def build_ui() -> gr.Blocks:
                     gr.HTML(_render_logo_html())
                 # 标题列占据剩余宽度，实现“紧挨 + 自适应”
                 with gr.Column(scale=5, elem_classes=["zhupi-header-text"]):
-                    gr.Markdown("# 朱批 ZhuPi · 智能作业批改", elem_classes=["zhupi-title"])
+                    gr.Markdown("# MathReview · 数学阅卷助手", elem_classes=["zhupi-title"])
                     gr.Markdown(_mode_banner(), elem_classes=["zhupi-mode"])
 
         # 全局 state
@@ -1106,6 +1108,13 @@ def build_ui() -> gr.Blocks:
             batch_export_zip = gr.File(label="ZIP 下载", interactive=False)
             export_batch_status = gr.Markdown()
 
+        with gr.Tab("3. 班级分析"):
+            from analysis_class import summarize
+            gr.Markdown("同一套试卷批改或保存改分后，点击刷新。缺失作答记录不计入分母。")
+            refresh = gr.Button("刷新班级统计", variant="primary")
+            stats = gr.Dataframe(headers=["题号", "有效份数", "得分率", "零分率", "满分人数", "部分得分人数"], interactive=False)
+            refresh.click(summarize, inputs=[detail_results_state], outputs=[stats])
+
         # ---- Tab 1 事件绑定 ----
         parse_btn.click(parse_handler, inputs=[setup_file], outputs=[answers_df, setup_status])
         import_btn.click(import_handler, inputs=[import_file], outputs=[answers_df, setup_status])
@@ -1186,13 +1195,11 @@ if __name__ == "__main__":
     app = build_ui()
     # 异步 handler（parse/grade）走队列，与 Gradio 官方推荐一致，减轻并发下状态异常概率
     app.queue()
-    _listen_host = os.environ.get("ZHUPI_GRADIO_HOST", "0.0.0.0")
+    _listen_host = "127.0.0.1"
     _listen_port = int(os.environ.get("ZHUPI_GRADIO_PORT", "7860"))
     app.launch(
         server_name=_listen_host,
         server_port=_listen_port,
         share=False,
         css=_APP_CSS,
-        auth=("admin", "admin"),
-        auth_message="用户：admin,密码：admin",
     )

@@ -4,7 +4,7 @@
 pocketflow>=0.0.1            # Lightweight LLM orchestration (Node/Flow/SharedStore)
 
 # ---------- Web demo and config ----------
-gradio>=4.0                  # Pure Python web UI
+gradio>=6.0,<7                  # Pure Python web UI
 python-dotenv>=1.0           # Load .env config
 
 # ---------- HTTP and validation ----------
